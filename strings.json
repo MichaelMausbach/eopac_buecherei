@@ -1,0 +1,32 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "eOPAC Leserkonto verbinden",
+        "description": "Kürzel deiner Bücherei aus der URL, z.B. bei https://eopac.net/niederbrechen/reader/ ist das Kürzel 'niederbrechen'.",
+        "data": {
+          "library": "Büchereikürzel",
+          "username": "Leser-/Ausweisnummer",
+          "password": "Passwort",
+          "display_name": "Anzeigename (optional, z.B. 'Michael')"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Anmeldung erneuern",
+        "description": "Der Login für dieses Leserkonto funktioniert nicht mehr. Bitte Passwort erneut eingeben.",
+        "data": {
+          "password": "Passwort"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Lesernummer oder Passwort falsch.",
+      "cannot_connect": "Bücherei-Portal nicht erreichbar oder Seitenstruktur hat sich geändert.",
+      "unknown": "Unerwarteter Fehler."
+    },
+    "abort": {
+      "already_configured": "Dieses Leserkonto ist bereits eingerichtet.",
+      "reauth_successful": "Anmeldung erfolgreich erneuert."
+    }
+  }
+}
