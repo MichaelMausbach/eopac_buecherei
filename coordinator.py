@@ -24,6 +24,9 @@ from .const import (
 
 _LOGGER = logging.getLogger(__name__)
 
+# Pfad bzw. Element-ID, die in Anubis-Seiten vorkommen
+ANUBIS_MARKERS = ("/.within.website/", "anubis_challenge")
+
 DATE_RE = re.compile(r"(\d{1,2})\.\s*([A-Za-zÄäÖöÜü]+)\.?", re.UNICODE)
 
 
@@ -33,6 +36,18 @@ class EopacAuthError(Exception):
 
 class EopacConnectionError(Exception):
     """Bücherei-Portal nicht erreichbar / unerwartete Antwort."""
+
+
+def _check_bot_protection(resp: requests.Response) -> None:
+    """Meldet eine Bot-Schutz-Seite (Anubis) als eigenen, verständlichen Fehler.
+
+    Der Schutz wird bewusst nicht umgangen.
+    """
+    if any(marker in resp.text for marker in ANUBIS_MARKERS):
+        raise EopacConnectionError(
+            "Bot-Schutz (Anubis) blockiert den Abruf - "
+            "Freischaltung beim Betreiber anfragen"
+        )
 
 
 def _parse_german_partial_date(text: str, today: date) -> str | None:
@@ -82,6 +97,7 @@ class EopacClient:
 
     def _login(self) -> BeautifulSoup:
         resp = self._session.get(self._reader_url, timeout=20)
+        _check_bot_protection(resp)
         resp.raise_for_status()
         soup = BeautifulSoup(resp.text, "html.parser")
 
@@ -100,6 +116,7 @@ class EopacClient:
         resp = self._session.post(
             self._reader_url, data=payload, headers=headers, timeout=20
         )
+        _check_bot_protection(resp)
         resp.raise_for_status()
         soup = BeautifulSoup(resp.text, "html.parser")
 
@@ -207,6 +224,7 @@ class EopacDataUpdateCoordinator(DataUpdateCoordinator):
         super().__init__(
             hass,
             _LOGGER,
+            config_entry=entry,
             name=f"eopac_buecherei_{entry.entry_id}",
             update_interval=DEFAULT_SCAN_INTERVAL,
         )
